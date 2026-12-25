@@ -6,10 +6,14 @@ from scipy.signal import butter, filtfilt
 
 st.title('ECG Arrhythmia Detector')
 st.caption('Student demo only, not for diagnosis')
+import os
+
+if not os.path.exists("data"):
+    wfdb.dl_database('mitdb', 'data')
 
 p = st.selectbox('Choose a test patient', [100,103,105,200,210,221,233])
-rec = wfdb.rdrecord(f'data/{p}')
-ann = wfdb.rdann(f'data/{p}', 'atr')
+rec = wfdb.rdrecord(str(p), pn_dir='mitdb')
+ann = wfdb.rdann(str(p), 'atr', pn_dir='mitdb')
 b, a = butter(3, [0.5, 40], btype='bandpass', fs=360)
 clean = filtfilt(b, a, rec.p_signal[:, 0])
 
@@ -37,3 +41,4 @@ for s, label in zip(pos, pred):
         ax.plot(s, clean[s], 'ro')
         ax.text(s, clean[s], label)
 st.pyplot(fig)
+
